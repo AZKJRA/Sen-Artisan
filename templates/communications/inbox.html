@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Messagerie | {{ platform_config.site_name }}{% endblock %}
+{% block content %}
+<section class="section-space">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="glass-panel reveal-up">
+                    <div class="section-heading mb-4">
+                        <span>Conversations</span>
+                        <h2>Messagerie integree</h2>
+                    </div>
+                    <div class="conversation-list">
+                        {% for conversation in conversations %}
+                            <a href="{% url 'communications:detail' conversation.pk %}" class="conversation-row">
+                                <div>
+                                    <strong>{{ conversation.title|default:"Conversation" }}</strong>
+                                    <p class="mb-1 text-slate-light">
+                                        {% if request.user == conversation.client %}
+                                            Avec {% if conversation.artisan %}{{ conversation.artisan.get_full_name|default:conversation.artisan.username }}{% else %}un artisan a affecter{% endif %}
+                                        {% else %}
+                                            Avec {{ conversation.client.get_full_name|default:conversation.client.username }}
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <small>{{ conversation.updated_at|date:"d/m/Y H:i" }}</small>
+                            </a>
+                        {% empty %}
+                            <p class="mb-0">Aucune conversation pour le moment.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="glass-panel reveal-up">
+                    <h2 class="mb-4">Notifications recentes</h2>
+                    <div class="notification-feed">
+                        {% for item in notifications %}
+                            <div class="notification-item">
+                                <strong>{{ item.title }}</strong>
+                                <p class="mb-1">{{ item.body }}</p>
+                                <small>{{ item.created_at|date:"d/m/Y H:i" }}</small>
+                            </div>
+                        {% empty %}
+                            <p class="mb-0">Aucune notification.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

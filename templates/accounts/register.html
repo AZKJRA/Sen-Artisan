@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Inscription | {{ platform_config.site_name }}{% endblock %}
+{% block content %}
+<section class="section-space auth-wrap">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-8">
+                <div class="glass-panel reveal-up">
+                    <div class="row g-4 align-items-start">
+                        <div class="col-lg-5">
+                            <span class="pill-badge">Onboarding premium</span>
+                            <h1 class="mb-3">Creer un compte client ou artisan</h1>
+                            <p class="text-slate-light mb-4">Inscription rapide, multilingue, mobile friendly, avec profils detailles et future validation documentaire.</p>
+                            <div class="bullet-grid">
+                                <div><i class="bi bi-person-check"></i> Comptes clients & artisans</div>
+                                <div><i class="bi bi-file-earmark-lock"></i> Validation de documents</div>
+                                <div><i class="bi bi-broadcast-pin"></i> Geolocalisation</div>
+                                <div><i class="bi bi-graph-up-arrow"></i> Dashboards metier</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-7">
+                            <form method="post" class="premium-form" id="register-form">
+                                {% csrf_token %}
+                                {% if form.non_field_errors %}
+                                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                                {% endif %}
+                                <div class="row g-3">
+                                    <div class="col-md-6">{{ form.first_name.label_tag }}{{ form.first_name }}</div>
+                                    <div class="col-md-6">{{ form.last_name.label_tag }}{{ form.last_name }}</div>
+                                    <div class="col-md-6">{{ form.username.label_tag }}{{ form.username }}</div>
+                                    <div class="col-md-6">{{ form.email.label_tag }}{{ form.email }}</div>
+                                    <div class="col-md-6">{{ form.phone.label_tag }}{{ form.phone }}</div>
+                                    <div class="col-md-6">{{ form.city.label_tag }}{{ form.city }}</div>
+                                    <div class="col-md-6">{{ form.preferred_language.label_tag }}{{ form.preferred_language }}</div>
+                                    <div class="col-md-6">{{ form.role.label_tag }}{{ form.role }}</div>
+                                    <div class="col-12">{{ form.address.label_tag }}{{ form.address }}</div>
+                                    <div class="col-md-6 role-artisan-field">{{ form.craft.label_tag }}{{ form.craft }}</div>
+                                    <div class="col-md-6 role-artisan-field">{{ form.experience_years.label_tag }}{{ form.experience_years }}</div>
+                                    <div class="col-12 role-artisan-field">{{ form.bio.label_tag }}{{ form.bio }}</div>
+                                    <div class="col-md-6">{{ form.password1.label_tag }}{{ form.password1 }}</div>
+                                    <div class="col-md-6">{{ form.password2.label_tag }}{{ form.password2 }}</div>
+                                </div>
+                                <button class="btn btn-premium w-100 mt-4">Creer mon compte</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

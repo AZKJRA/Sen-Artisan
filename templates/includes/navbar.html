@@ -1,0 +1,51 @@
+{% load ui_tags %}
+<nav class="navbar navbar-expand-lg premium-navbar sticky-top">
+    <div class="container py-2">
+        <a class="navbar-brand premium-brand d-flex align-items-center gap-3" href="{% url 'core:home' %}">
+            <span class="brand-mark"><i class="bi bi-stars"></i></span>
+            <span>
+                <strong>{% tr 'app_name' %}</strong>
+                <small>Premium</small>
+            </span>
+        </a>
+        <button class="navbar-toggler border-0 shadow-none text-white" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                <li class="nav-item"><a class="nav-link" href="{% url 'core:home' %}">{% tr 'nav_home' %}</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'marketplace:search' %}">{% tr 'nav_search' %}</a></li>
+                {% if request.user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:home' %}">{% tr 'nav_dashboard' %}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'communications:inbox' %}">{% tr 'nav_messages' %}</a></li>
+                {% endif %}
+            </ul>
+            <div class="d-flex flex-column flex-lg-row gap-3 align-items-lg-center ms-lg-4 mt-4 mt-lg-0">
+                <form method="post" action="{% url 'core:set_language' %}" class="language-switcher d-flex align-items-center gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <label class="small text-uppercase text-slate mb-0">{% tr 'language' %}</label>
+                    <select name="lang" onchange="this.form.submit()">
+                        {% for code, label in supported_languages %}
+                            <option value="{{ code }}" {% if active_language == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+                {% if request.user.is_authenticated %}
+                    <div class="d-flex align-items-center gap-2">
+                        <a href="{% url 'accounts:profile' %}" class="btn btn-premium-outline btn-sm">{{ request.user.get_full_name|default:request.user.username }}</a>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button class="btn btn-premium btn-sm">Deconnexion</button>
+                        </form>
+                    </div>
+                {% else %}
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'login' %}" class="btn btn-premium-outline btn-sm">{% tr 'nav_login' %}</a>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-premium btn-sm">{% tr 'nav_register' %}</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>

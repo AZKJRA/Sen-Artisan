@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load ui_tags %}
+{% block title %}Admin | {{ platform_config.site_name }}{% endblock %}
+{% block content %}
+<section class="section-space">
+    <div class="container">
+        <div class="section-heading reveal-up">
+            <span>Pilotage admin</span>
+            <h2>Validation, monetisation et gouvernance de la plateforme</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3"><div class="metric-card reveal-up"><small>Artisans</small><strong>{{ stats.artisans }}</strong></div></div>
+            <div class="col-md-3"><div class="metric-card reveal-up"><small>Verifies</small><strong>{{ stats.verified_artisans }}</strong></div></div>
+            <div class="col-md-3"><div class="metric-card reveal-up"><small>Clients</small><strong>{{ stats.clients }}</strong></div></div>
+            <div class="col-md-3"><div class="metric-card reveal-up"><small>Revenus plateforme</small><strong>{{ stats.revenue|money }}</strong></div></div>
+        </div>
+        <div class="row g-4 mt-1">
+            <div class="col-lg-5">
+                <div class="glass-panel premium-form reveal-up">
+                    <h2 class="mb-3">Configuration plateforme</h2>
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ config_form.as_p }}
+                        <button class="btn btn-premium w-100">Sauvegarder</button>
+                    </form>
+                </div>
+                <div class="glass-panel reveal-up mt-4">
+                    <h2 class="mb-4">Paiements par methode</h2>
+                    {{ payments_by_method|json_script:"payments-chart-data" }}
+                    <canvas id="payments-chart" height="120"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="glass-panel reveal-up">
+                    <h2 class="mb-4">Documents a valider</h2>
+                    {% for document in pending_documents %}
+                        <div class="document-review-item">
+                            <div>
+                                <strong>{{ document.artisan.user.get_full_name|default:document.artisan.user.username }}</strong>
+                                <p class="mb-1">{{ document.label }} • {{ document.get_doc_type_display }}</p>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <form method="post" action="{% url 'dashboard:review_document' document.pk 'approve' %}">{% csrf_token %}<button class="btn btn-success btn-sm">Approuver</button></form>
+                                <form method="post" action="{% url 'dashboard:review_document' document.pk 'reject' %}">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">Rejeter</button></form>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="mb-0">Aucun document en attente.</p>
+                    {% endfor %}
+                </div>
+                <div class="glass-panel reveal-up mt-4">
+                    <h2 class="mb-4">Missions recentes</h2>
+                    <div class="table-responsive">
+                        <table class="table premium-table">
+                            <thead>
+                                <tr><th>Mission</th><th>Ville</th><th>Statut</th><th>Montant</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for mission in recent_requests %}
+                                    <tr>
+                                        <td>{{ mission.title }}</td>
+                                        <td>{{ mission.city }}</td>
+                                        <td><span class="badge {{ mission.status|status_badge }}">{{ mission.get_status_display }}</span></td>
+                                        <td>{{ mission.total_amount|money }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script>
+    const paymentsChartData = JSON.parse(document.getElementById('payments-chart-data').textContent);
+    if (document.getElementById('payments-chart')) {
+        new Chart(document.getElementById('payments-chart'), {
+            type: 'polarArea',
+            data: {
+                labels: paymentsChartData.map(item => item.method),
+                datasets: [{
+                    data: paymentsChartData.map(item => item.total),
+                    backgroundColor: ['#38bdf8', '#1d4ed8', '#f97316', '#cbd5e1']
+                }]
+            }
+        });
+    }
+</script>
+{% endblock %}

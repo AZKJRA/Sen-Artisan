@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% load ui_tags %}
+{% block title %}Accueil | {{ platform_config.site_name }}{% endblock %}
+{% block content %}
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center gy-5">
+            <div class="col-lg-7">
+                <span class="pill-badge reveal-up">{% tr 'trusted_label' %} • {{ verified_artisans_count }}</span>
+                <h1 class="hero-title reveal-up">{% tr 'hero_title' %}</h1>
+                <p class="hero-copy reveal-up">{% tr 'hero_subtitle' %}</p>
+                <div class="d-flex flex-column flex-sm-row gap-3 reveal-up">
+                    <a href="{% url 'marketplace:search' %}" class="btn btn-hero">{% tr 'hero_cta_primary' %}</a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-premium-outline btn-lg">{% tr 'hero_cta_secondary' %}</a>
+                </div>
+                <form class="hero-search glass-panel reveal-up mt-5" method="get" action="{% url 'marketplace:search' %}">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-lg-5">
+                            <label class="form-label">Recherche</label>
+                            <input type="text" name="q" placeholder="{% tr 'search_placeholder' %}">
+                        </div>
+                        <div class="col-lg-4">
+                            <label class="form-label">Localisation</label>
+                            <input type="text" name="city" placeholder="{% tr 'city_placeholder' %}">
+                        </div>
+                        <div class="col-lg-3">
+                            <button class="btn btn-premium w-100">Trouver maintenant</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="col-lg-5">
+                <div class="showcase-card reveal-up">
+                    <div class="showcase-top">
+                        <span>{% tr 'premium_experience' %}</span>
+                        <span class="status-online">Online</span>
+                    </div>
+                    <div class="showcase-body">
+                        <div class="metric-ring">
+                            <strong>10%</strong>
+                            <small>Commission configurable</small>
+                        </div>
+                        <div class="showcase-features">
+                            <div><i class="bi bi-shield-check"></i> Validation identite</div>
+                            <div><i class="bi bi-chat-dots"></i> Chat temps reel</div>
+                            <div><i class="bi bi-currency-exchange"></i> Devis automatique</div>
+                            <div><i class="bi bi-broadcast-pin"></i> Tracking live</div>
+                        </div>
+                    </div>
+                    <div class="showcase-footer">
+                        <div class="mini-stat">
+                            <span>Clients satisfaits</span>
+                            <strong class="counter" data-counter="97">0</strong>%
+                        </div>
+                        <div class="mini-stat">
+                            <span>Interventions urgentes</span>
+                            <strong class="counter" data-counter="{{ stats.urgent }}">0</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="stats-strip">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-sm-6 col-lg-3">
+                <div class="metric-card reveal-up">
+                    <small>Artisans verifies</small>
+                    <strong class="counter" data-counter="{{ stats.artisans }}">0</strong>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="metric-card reveal-up">
+                    <small>Clients actifs</small>
+                    <strong class="counter" data-counter="{{ stats.clients }}">0</strong>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="metric-card reveal-up">
+                    <small>Missions publiees</small>
+                    <strong class="counter" data-counter="{{ stats.missions }}">0</strong>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="metric-card reveal-up">
+                    <small>Mode urgence</small>
+                    <strong class="counter" data-counter="{{ stats.urgent }}">0</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-space">
+    <div class="container">
+        <div class="section-heading reveal-up">
+            <span>Metiers en vedette</span>
+            <h2>Une plateforme structuree pour les services essentiels</h2>
+        </div>
+        <div class="row g-4">
+            {% for category in categories %}
+                <div class="col-md-6 col-xl-4">
+                    <a href="{% url 'marketplace:search' %}?category={{ category.slug }}" class="feature-card reveal-up text-decoration-none">
+                        <div class="feature-icon" style="background: {{ category.accent_color }}20; color: {{ category.accent_color }}">
+                            <i class="bi {{ category.icon }}"></i>
+                        </div>
+                        <h3>{{ category.name }}</h3>
+                        <p>{{ category.description }}</p>
+                        <strong>{{ category.base_price|money }}</strong>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section-space pt-0">
+    <div class="container">
+        <div class="section-heading reveal-up">
+            <span>Artisans premium</span>
+            <h2>Professionnels verifies, disponibles et geolocalises</h2>
+        </div>
+        <div class="row g-4">
+            {% for artisan in artisans %}
+                <div class="col-md-6 col-xl-4">
+                    <div class="artisan-card reveal-up">
+                        <div class="artisan-head">
+                            <div>
+                                <span class="role-tag">{{ artisan.craft|default:"Artisan" }}</span>
+                                <h3>{{ artisan.user.get_full_name|default:artisan.user.username }}</h3>
+                            </div>
+                            {% if artisan.is_verified %}
+                                <span class="verified-badge"><i class="bi bi-patch-check-fill"></i></span>
+                            {% endif %}
+                        </div>
+                        <p class="mb-3">{{ artisan.headline|default:artisan.bio|truncatechars:90 }}</p>
+                        <div class="artisan-meta">
+                            <span><i class="bi bi-geo-alt"></i> {{ artisan.city|default:"Dakar" }}</span>
+                            <span><i class="bi bi-star-fill"></i> {{ artisan.average_rating }}</span>
+                            <span><i class="bi bi-wallet2"></i> {{ artisan.hourly_rate|money }}</span>
+                        </div>
+                        <a href="{% url 'marketplace:artisan_detail' artisan.slug %}" class="btn btn-premium-outline w-100 mt-4">Voir le profil</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section-space pt-0">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="info-panel reveal-up">
+                    <span class="pill-badge">Fonctionnalites avancees</span>
+                    <h2>Tout le parcours client-artisan au meme endroit</h2>
+                    <div class="bullet-grid">
+                        <div><i class="bi bi-check2-circle"></i> Comptes clients, artisans et admin</div>
+                        <div><i class="bi bi-check2-circle"></i> Paiement mobile Wave et Orange Money</div>
+                        <div><i class="bi bi-check2-circle"></i> Messagerie integree et tracking live</div>
+                        <div><i class="bi bi-check2-circle"></i> Dashboard revenus, missions et statistiques</div>
+                        <div><i class="bi bi-check2-circle"></i> Notes, avis et score de confiance</div>
+                        <div><i class="bi bi-check2-circle"></i> Multilingue francais / wolof</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="reviews-panel reveal-up">
+                    <h2>Avis recents</h2>
+                    {% for review in recent_reviews %}
+                        <div class="review-row">
+                            <div>
+                                <strong>{{ review.client.get_full_name|default:review.client.username }}</strong>
+                                <p class="mb-1">{{ review.comment }}</p>
+                            </div>
+                            <span class="rating-chip">{{ review.rating }}/5</span>
+                        </div>
+                    {% empty %}
+                        <p class="mb-0">Les premiers avis s'afficheront ici.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

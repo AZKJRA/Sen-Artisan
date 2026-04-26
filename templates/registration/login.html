@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Connexion | {{ platform_config.site_name }}{% endblock %}
+{% block content %}
+<section class="section-space auth-wrap">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5">
+                <div class="glass-panel auth-card reveal-up">
+                    <span class="pill-badge">Connexion securisee</span>
+                    <h1 class="mb-3">Bienvenue sur Sen Artisan Premium</h1>
+                    <p class="text-slate-light mb-4">Accedez a votre dashboard, vos missions, vos messages et vos paiements.</p>
+                    <form method="post" class="premium-form">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button class="btn btn-premium w-100 mt-3">Se connecter</button>
+                    </form>
+                    <p class="mt-4 mb-0 text-center text-slate-light">
+                        Pas encore de compte ?
+                        <a href="{% url 'accounts:register' %}">Creer un compte</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

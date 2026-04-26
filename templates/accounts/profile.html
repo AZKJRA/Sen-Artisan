@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Mon profil | {{ platform_config.site_name }}{% endblock %}
+{% block content %}
+<section class="section-space">
+    <div class="container">
+        <div class="section-heading reveal-up">
+            <span>Profil</span>
+            <h2>Parametres du compte et personnalisation</h2>
+        </div>
+        <form method="post" class="row g-4">
+            {% csrf_token %}
+            <div class="col-lg-5">
+                <div class="glass-panel reveal-up premium-form">
+                    <h3 class="mb-3">Informations compte</h3>
+                    {{ user_form.as_p }}
+                    {% if request.user.role == 'artisan' %}
+                        <a class="btn btn-premium-outline w-100 mt-3" href="{% url 'accounts:documents' %}">Gerer mes documents</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="glass-panel reveal-up premium-form">
+                    <h3 class="mb-3">Informations metier</h3>
+                    {% if profile_form %}
+                        {{ profile_form.as_p }}
+                    {% else %}
+                        <p class="mb-0">Aucun profil secondaire associe.</p>
+                    {% endif %}
+                    <button class="btn btn-premium mt-3">Enregistrer les modifications</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

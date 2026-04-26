@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load ui_tags %}
+{% block title %}Trouver un artisan | {{ platform_config.site_name }}{% endblock %}
+{% block content %}
+<section class="section-space">
+    <div class="container">
+        <div class="glass-panel reveal-up mb-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-4">
+                    <label class="form-label">Recherche</label>
+                    <input type="text" form="search-form" name="q" value="{{ search_q }}" placeholder="Plombier, electricien, maçon...">
+                </div>
+                <div class="col-lg-3">
+                    <label class="form-label">Ville / quartier</label>
+                    <input type="text" form="search-form" name="city" value="{{ search_city }}" placeholder="Dakar, Mermoz, Almadies...">
+                </div>
+                <div class="col-lg-3">
+                    <label class="form-label">Metier</label>
+                    <select form="search-form" name="category">
+                        <option value="">Tous les metiers</option>
+                        {% for category in categories %}
+                            <option value="{{ category.slug }}" {% if selected_category and selected_category.pk == category.pk %}selected{% endif %}>{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <form id="search-form" method="get">
+                        <button class="btn btn-premium w-100">Filtrer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="row g-4">
+            {% for artisan in artisans %}
+                <div class="col-md-6 col-xl-4">
+                    <div class="artisan-card reveal-up h-100">
+                        <div class="artisan-head">
+                            <div>
+                                <span class="role-tag">{{ artisan.craft|default:"Artisan" }}</span>
+                                <h3>{{ artisan.user.get_full_name|default:artisan.user.username }}</h3>
+                            </div>
+                            {% if artisan.is_verified %}
+                                <span class="verified-badge"><i class="bi bi-patch-check-fill"></i></span>
+                            {% endif %}
+                        </div>
+                        <p>{{ artisan.headline|default:artisan.bio|truncatechars:120 }}</p>
+                        <div class="artisan-meta">
+                            <span><i class="bi bi-star-fill"></i> {{ artisan.average_rating }}</span>
+                            <span><i class="bi bi-briefcase-fill"></i> {{ artisan.completed_jobs }} missions</span>
+                            <span><i class="bi bi-currency-exchange"></i> {{ artisan.hourly_rate|money }}</span>
+                        </div>
+                        <div class="artisan-meta mt-2">
+                            <span><i class="bi bi-geo-alt-fill"></i> {{ artisan.city|default:"Dakar" }}</span>
+                            <span><i class="bi bi-broadcast-pin"></i> {% if artisan.distance_km %}{{ artisan.distance_km }} km{% else %}Distance non calculee{% endif %}</span>
+                        </div>
+                        <div class="d-flex gap-2 mt-4">
+                            <a href="{% url 'marketplace:artisan_detail' artisan.slug %}" class="btn btn-premium-outline flex-grow-1">Voir le profil</a>
+                            <a href="{% url 'marketplace:artisan_detail' artisan.slug %}#booking-panel" class="btn btn-premium flex-grow-1">Reserver</a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="glass-panel text-center py-5">
+                        <h3>Aucun artisan ne correspond a votre recherche.</h3>
+                        <p class="text-slate-light mb-0">Essayez une autre localisation ou un metier plus large.</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
